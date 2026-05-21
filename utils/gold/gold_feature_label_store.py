@@ -18,9 +18,9 @@ def build_gold_feature_label_store(df_features, silver_loans_dir, loans_dates, g
 
     df_label = (
         df_loans_all
-        .filter(F.col("installment_num") > 0)
+        .filter((F.col("mob") >= 1) & (F.col("mob") <= 6))
         .groupBy("loan_id")
-        .agg(F.max(F.when(F.col("overdue_amt") > 0, 1).otherwise(0)).alias("label"))
+        .agg(F.max(F.when(F.col("dpd") >= 30, 1).otherwise(0)).alias("label"))
     )
 
     df = df_features

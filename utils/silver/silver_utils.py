@@ -86,7 +86,7 @@ def find_numerical_stats(df, col_name):
         "mode": stats[0] if mode_row else None,
         "min": stats["min"]
     }
-def impute_numerical(df, col_name, value):
+def impute_numerical(df, col_name, value, condition):
     return df.withColumn(
         col_name,
         F.when(condition, F.lit(value)).otherwise(F.col(col_name))

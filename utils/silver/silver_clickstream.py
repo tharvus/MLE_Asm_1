@@ -1,12 +1,10 @@
-import pyspark
+import os
 import pyspark.sql.functions as F
 
-from pyspark.sql.functions import col
-from pyspark.sql.types import StringType, IntegerType, FloatType, DateType, DecimalType, TimestampType
+from pyspark.sql.types import IntegerType, DateType, TimestampType
 import datetime
-from datetime import datetime, timedelta
-from dateutil.relativedelta import relativedelta
-from utils.silver.silver_utils import remove_trailing_pattern, remove_disallowed_characters, replace_placeholder_with_null, apply_column_bounds
+from datetime import datetime
+
 
 def process_clickstream_silver(snapshot_date_str, bronze_directory, silver_daily_directory, spark):
     snapshot_date = datetime.strptime(snapshot_date_str, "%Y-%m-%d")
@@ -21,6 +19,7 @@ def process_clickstream_silver(snapshot_date_str, bronze_directory, silver_daily
     df = clean_clickstream_df(df, fe_cols)
 
     # save to silver
+    os.makedirs(silver_daily_directory, exist_ok=True)
     partition_name = f"silver-feature-clickstream-daily{snapshot_date_str.replace('-', '_')}.parquet"
     filepath = silver_daily_directory + "/" + partition_name
     df.write.mode("overwrite").parquet(filepath)

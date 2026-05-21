@@ -1,8 +1,9 @@
+import os
 import pyspark
 import pyspark.sql.functions as F
 
 from pyspark.sql.functions import col
-from pyspark.sql.types import StringType, IntegerType, FloatType, DateType, DecimalType
+from pyspark.sql.types import StringType, IntegerType, FloatType, DateType, DecimalType, TimestampType
 import datetime
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
@@ -15,6 +16,9 @@ def process_financials_silver(snapshot_date_str, bronze_directory, silver_daily_
 
     df = spark.read.csv(filepath, header=True, inferSchema=True).withColumn("ingestion_timestamp", F.current_timestamp())
     print(f"loaded from: {filepath}, row count: {df.count()}")
+
+    df = clean_financials_df(df)
+
     non_negative_cols = ["Annual_Income", "Monthly_Inhand_Salary", "Num_Bank_Accounts", "Num_Credit_Card", "Interest_Rate", "Num_of_Loan", "Delay_from_due_date", "Num_of_Delayed_Payment", "Num_Credit_Inquiries", "Outstanding_Debt", "Credit_Utilization_Ratio", "Credit_History_Age", "Total_EMI_per_month", "Amount_invested_monthly"]
 
     df = handle_all_negative_numericals_financial(df, non_negative_cols)
@@ -37,6 +41,7 @@ def process_financials_silver(snapshot_date_str, bronze_directory, silver_daily_
     df = apply_column_bounds(df, column_bounds_map)
 
     # save to silver
+    os.makedirs(silver_daily_directory, exist_ok=True)
     partition_name = f"silver-financials-daily{snapshot_date_str.replace('-', '_')}.parquet"
     filepath = silver_daily_directory + "/" + partition_name
     df.write.mode("overwrite").parquet(filepath)

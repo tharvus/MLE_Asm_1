@@ -1,3 +1,4 @@
+import os
 import pyspark
 import pyspark.sql.functions as F
 
@@ -6,7 +7,7 @@ from pyspark.sql.types import StringType, IntegerType, FloatType, DateType, Deci
 import datetime
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
-from utils.silver.silver_utils import remove_trailing_pattern, remove_disallowed_characters, replace_placeholder_with_null, apply_column_bounds
+from utils.silver.silver_utils import remove_disallowed_characters, apply_column_bounds
 
 def clean_attributes_df(df):
     # Name: remove special characters
@@ -40,6 +41,7 @@ def process_attributes_silver(snapshot_date_str, bronze_directory, silver_daily_
     df = clean_attributes_df(df)
 
     # save to silver
+    os.makedirs(silver_daily_directory, exist_ok=True)
     partition_name = f"silver-feature-attributes-daily{snapshot_date_str.replace('-', '_')}.parquet"
     filepath = silver_daily_directory + "/" + partition_name
     df.write.mode("overwrite").parquet(filepath)

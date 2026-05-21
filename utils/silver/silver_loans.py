@@ -1,11 +1,11 @@
+import os
 import pyspark
 import pyspark.sql.functions as F
 
 from pyspark.sql.functions import col
 from pyspark.sql.types import StringType, IntegerType, FloatType, DateType, DecimalType, TimestampType
 import datetime
-from datetime import datetime, timedelta
-from dateutil.relativedelta import relativedelta
+from datetime import datetime
 
 def process_loans_silver(snapshot_date_str, bronze_directory, silver_daily_directory, spark):
     snapshot_date = datetime.strptime(snapshot_date_str, "%Y-%m-%d")
@@ -44,6 +44,7 @@ def process_loans_silver(snapshot_date_str, bronze_directory, silver_daily_direc
     df = df.withColumn("snapshot_date", F.col("snapshot_date").cast(DateType()))
 
     # save to silver
+    os.makedirs(silver_daily_directory, exist_ok=True)
     partition_name = f"silver-loan-daily{snapshot_date_str.replace('-', '_')}.parquet"
     filepath = silver_daily_directory + "/" + partition_name
     df.write.mode("overwrite").parquet(filepath)
